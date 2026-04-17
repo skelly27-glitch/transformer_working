@@ -1,14 +1,140 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transformers - Vocabulary</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Encoder</title>
+  <style>
+    body {
+      background: #141633;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #ff4f73;
+      margin-bottom: 30px;
+    }
+
+    .input-box {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 300px;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 12px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #ff4f73;
+      color: white;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+
+    .encoding {
+      margin-top: 10px;
+      font-size: 18px;
+      color: #bfc8e6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .card {
+      background: #16244d;
+      border: 1px solid #0d5db8;
+      border-radius: 16px;
+      padding: 30px 10px;
+    }
+
+    .char {
+      color: #ff4f73;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .arrow {
+      color: #7ea1e6;
+      font-size: 28px;
+      margin: 10px 0;
+    }
+
+    .num {
+      color: #cbd4f0;
+      font-size: 24px;
+    }
+  </style>
 </head>
 <body>
-    <h1>Vocabulary</h1>
-    <div id="vocab-container"></div>
-    <script src="script.js"></script>
+  <h1>Vocabulary</h1>
+
+  <div class="input-box">
+    <input type="text" id="textInput" placeholder="Type text here" />
+    <button onclick="encodeText()">Submit</button>
+  </div>
+
+  <div class="result" id="userText"></div>
+  <div class="encoding" id="encodedOutput"></div>
+
+  <div class="cards" id="vocabCards"></div>
+
+  <script>
+    async function loadVocab() {
+      const res = await fetch('/vocab');
+      const vocab = await res.json();
+
+      const container = document.getElementById('vocabCards');
+      container.innerHTML = '';
+
+      for (const key in vocab) {
+        const displayChar = key === ' ' ? '␣' : key;
+
+        container.innerHTML += `
+          <div class="card">
+            <div class="char">${displayChar}</div>
+            <div class="arrow">↓</div>
+            <div class="num">${vocab[key]}</div>
+          </div>
+        `;
+      }
+    }
+
+    async function encodeText() {
+      const text = document.getElementById('textInput').value;
+
+      const res = await fetch(`/encode?text=${encodeURIComponent(text)}`);
+      const data = await res.json();
+
+      document.getElementById('userText').textContent = `You entered: ${data.text}`;
+      document.getElementById('encodedOutput').textContent = `Encoding: [${data.encoding.join(', ')}]`;
+    }
+
+    loadVocab();
+  </script>
 </body>
 </html>
